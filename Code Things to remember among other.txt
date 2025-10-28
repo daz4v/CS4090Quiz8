@@ -1,0 +1,3 @@
+Code Things to remember among other things
+
+USE THIS FOR JUPYTER: python -m notebook 
