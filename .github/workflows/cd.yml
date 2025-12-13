@@ -1,31 +1,51 @@
-name: CD Workflow
+name: CD - Deployment
 
 on:
   push:
-    branches: [main]
+    branches: [ main, master ]
 
 jobs:
-  deploy:
+  run-tests:
     runs-on: ubuntu-latest
-
+    permissions:
+      pages: write
+      id-token: write
     steps:
-      - uses: actions/checkout@v3
-
+      - name: Checkout code
+        uses: actions/checkout@v4
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-
+          python-version: "3.10"
       - name: Install dependencies
         run: |
-          pip install pytest pytest-cov
-
-      - name: Generate coverage report
+          pip install -r requirements.txt
+      - name: Run basic tests
+        run: pytest -q
+      - name: Run tests with coverage
         run: |
-          pytest -q --cov=. --cov-report=html
-
-      - name: Deploy coverage to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+          pytest -q \
+            --cov=. \
+            --cov-report=term \
+            --cov-report=xml \
+            --cov-report=html
+      - name: Prepare the webpage
+        run: |
+          mkdir sites
+          mv htmlcov sites/
+          mv coverage.xml sites/
+      - name: upload the artifacts
+        uses: actions/upload-pages-artifact@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./htmlcov
+          path: ./sites
+  Deploy:
+    needs: run-tests
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: deploy the artifacts
+
+  
+        uses: actions/deploy-pages@v4
