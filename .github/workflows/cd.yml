@@ -4,12 +4,18 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v4
@@ -20,12 +26,14 @@ jobs:
         run: |
           pip install pytest pytest-cov
 
-      - name: Generate coverage report
+      - name: Run tests and generate coverage
         run: |
-          pytest -q --cov=. --cov-report=html
+          pytest tests --cov=calculator --cov-report=html
 
-      - name: Deploy coverage to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+      - name: Upload coverage to Pages
+        uses: actions/upload-pages-artifact@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./htmlcov
+          path: htmlcov
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
