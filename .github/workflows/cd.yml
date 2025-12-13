@@ -27,7 +27,12 @@ jobs:
 
       - name: Run tests and generate coverage
         run: |
-          python -m pytest -q --cov=calculator --cov-report=term --cov-report=xml --cov-report=html:htmlcov
+          python -m pytest tests \
+            --cov=calculator \
+            --cov-report=term \
+            --cov-report=xml \
+            --cov-report=html:htmlcov
+          ls -la
 
       - name: Deploy coverage to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
