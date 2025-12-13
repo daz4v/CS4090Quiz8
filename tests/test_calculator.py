@@ -1,5 +1,6 @@
+import math
 import pytest
-from Calculator.calculator import *
+from calculator.calculator import *
 
 def test_add():
     assert add(2, 3) == 5
